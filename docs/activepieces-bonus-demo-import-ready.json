@@ -1,0 +1,216 @@
+{
+  "created": "1772931600000",
+  "updated": "1772931600000",
+  "name": "Portal Transparencia Bonus Demo Ready",
+  "description": "Fluxo de demo para a Parte 2: chama a API do robo, gera JSON, envia ao Google Drive e registra no Google Sheets.",
+  "tags": [
+    "portal-transparencia",
+    "bonus",
+    "google-drive",
+    "google-sheets"
+  ],
+  "pieces": [
+    "@activepieces/piece-webhook",
+    "@activepieces/piece-http",
+    "@activepieces/piece-file-helper",
+    "@activepieces/piece-google-drive",
+    "@activepieces/piece-google-sheets"
+  ],
+  "template": {
+    "displayName": "Portal Transparencia Bonus Demo Ready",
+    "trigger": {
+      "name": "trigger",
+      "valid": true,
+      "displayName": "Catch Webhook",
+      "type": "PIECE_TRIGGER",
+      "settings": {
+        "pieceName": "@activepieces/piece-webhook",
+        "pieceVersion": "~0.1.20",
+        "pieceType": "OFFICIAL",
+        "packageType": "REGISTRY",
+        "triggerName": "catch_webhook",
+        "input": {
+          "authType": "none",
+          "authFields": {}
+        },
+        "inputUiInfo": {
+          "customizedInputs": {}
+        }
+      },
+      "nextAction": {
+        "name": "step_1",
+        "type": "PIECE",
+        "valid": true,
+        "settings": {
+          "pieceName": "@activepieces/piece-http",
+          "pieceType": "OFFICIAL",
+          "packageType": "REGISTRY",
+          "actionName": "send_request",
+          "pieceVersion": "~0.9.1",
+          "input": {
+            "method": "POST",
+            "url": "https://REPLACE-WITH-YOUR-PUBLIC-API-URL/consultar",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "queryParams": {},
+            "body_type": "json",
+            "body": {
+              "nis": "REPLACE_WITH_TEST_NIS",
+              "headless": true
+            },
+            "use_proxy": false,
+            "proxy_settings": {},
+            "failsafe": false
+          },
+          "errorHandlingOptions": {
+            "continueOnFailure": {
+              "value": false
+            },
+            "retryOnFailure": {
+              "value": false
+            }
+          },
+          "inputUiInfo": {
+            "customizedInputs": {}
+          }
+        },
+        "displayName": "Consultar API do Robo",
+        "nextAction": {
+          "name": "step_2",
+          "type": "CODE",
+          "valid": true,
+          "settings": {
+            "input": {
+              "response": "{{step_1}}"
+            },
+            "sourceCode": {
+              "code": "export const code = async (inputs) => {\n  const httpResult = inputs.response ?? {};\n  const response = httpResult.body ?? httpResult;\n  const request = response.data?.request ?? {};\n  const summary = response.data?.person_summary ?? {};\n\n  const now = new Date();\n  const timestamp = now.toISOString().replace(/[-:]/g, '').replace(/\\.\\d{3}Z$/, 'Z');\n\n  const numericSearchValue = String(\n    request.search_value ?? request.nis ?? request.cpf ?? request.name ?? ''\n  ).replace(/\\D/g, '');\n  const requestId = String(response.metadata?.request_id ?? 'consulta').replace(/[^a-zA-Z0-9_-]/g, '');\n  const identifier = numericSearchValue || requestId;\n  const filename = `${identifier}_${timestamp}.json`;\n  const jsonString = JSON.stringify(response, null, 2);\n  const jsonBase64 = Buffer.from(jsonString, 'utf8').toString('base64');\n  const filePayload = `data:application/json;base64,${jsonBase64}`;\n\n  return {\n    success: Boolean(response.success),\n    identifier,\n    filename,\n    consulted_at: now.toISOString(),\n    person_name: summary.resolved_name ?? '',\n    cpf: summary.cpf ?? '',\n    json_string: jsonString,\n    file_payload: filePayload\n  };\n};",
+              "packageJson": "{\n  \"dependencies\": {}\n}"
+            },
+            "inputUiInfo": {}
+          },
+          "displayName": "Normalizar JSON",
+          "nextAction": {
+            "name": "step_3",
+            "type": "PIECE",
+            "valid": true,
+            "settings": {
+              "pieceName": "@activepieces/piece-file-helper",
+              "pieceType": "OFFICIAL",
+              "packageType": "REGISTRY",
+              "actionName": "createFile",
+              "pieceVersion": "~0.1.5",
+              "input": {
+                "content": "{{step_2['json_string']}}",
+                "fileName": "{{step_2['filename']}}",
+                "encoding": "utf-8"
+              },
+              "errorHandlingOptions": {
+                "continueOnFailure": {
+                  "value": false
+                },
+                "retryOnFailure": {
+                  "value": false
+                }
+              },
+              "inputUiInfo": {
+                "customizedInputs": {}
+              }
+            },
+            "displayName": "Criar Arquivo JSON",
+            "nextAction": {
+              "name": "step_4",
+              "type": "PIECE",
+              "valid": true,
+              "settings": {
+                "pieceName": "@activepieces/piece-google-drive",
+                "pieceType": "OFFICIAL",
+                "packageType": "REGISTRY",
+                "actionName": "upload_gdrive_file",
+                "pieceVersion": "~0.5.47",
+                "input": {
+                  "auth": "{{connections['google-drive']}}",
+                  "fileName": "{{step_2['filename']}}",
+                  "file": "{{step_2['file_payload']}}",
+                  "parentFolder": "REPLACE_WITH_DRIVE_FOLDER_ID",
+                  "include_team_drives": false
+                },
+                "errorHandlingOptions": {
+                  "continueOnFailure": {
+                    "value": false
+                  },
+                  "retryOnFailure": {
+                    "value": false
+                  }
+                },
+                "inputUiInfo": {
+                  "customizedInputs": {}
+                }
+              },
+              "displayName": "Upload file",
+              "nextAction": {
+                "name": "step_5",
+                "type": "CODE",
+                "valid": true,
+                "settings": {
+                  "input": {
+                    "normalized": "{{step_2}}",
+                    "drive_file_id": "{{step_4['id']}}"
+                  },
+                  "sourceCode": {
+                    "code": "export const code = async (inputs) => {\n  const normalized = inputs.normalized ?? {};\n  const fileId = String(inputs.drive_file_id ?? '').trim();\n  const driveLink = fileId ? `https://drive.google.com/file/d/${fileId}/view` : '';\n\n  const formatDateTime = (value) => {\n    const date = value ? new Date(value) : new Date();\n    if (Number.isNaN(date.getTime())) {\n      return String(value ?? '');\n    }\n\n    const parts = new Intl.DateTimeFormat('pt-BR', {\n      timeZone: 'America/Sao_Paulo',\n      year: 'numeric',\n      month: '2-digit',\n      day: '2-digit',\n      hour: '2-digit',\n      minute: '2-digit',\n      second: '2-digit',\n      hour12: false,\n    }).formatToParts(date);\n\n    const lookup = Object.fromEntries(\n      parts.filter((part) => part.type !== 'literal').map((part) => [part.type, part.value])\n    );\n\n    return `${lookup.day}/${lookup.month}/${lookup.year} ${lookup.hour}:${lookup.minute}:${lookup.second}`;\n  };\n\n  return {\n    identifier: normalized.identifier ?? '',\n    person_name: normalized.person_name ?? '',\n    cpf: normalized.cpf ?? '',\n    consulted_at: formatDateTime(normalized.consulted_at),\n    drive_link: driveLink\n  };\n};",
+                    "packageJson": "{\n  \"dependencies\": {}\n}"
+                  },
+                  "inputUiInfo": {}
+                },
+                "displayName": "Preparar Linha da Planilha",
+                "nextAction": {
+                  "name": "step_6",
+                  "type": "PIECE",
+                  "valid": true,
+                  "settings": {
+                    "pieceName": "@activepieces/piece-google-sheets",
+                    "pieceType": "OFFICIAL",
+                    "packageType": "REGISTRY",
+                    "actionName": "insert_row",
+                    "pieceVersion": "~0.12.12",
+                    "input": {
+                      "auth": "{{connections['google-sheets']}}",
+                      "spreadsheetId": "REPLACE_WITH_SPREADSHEET_ID",
+                      "sheetId": 0,
+                      "as_string": false,
+                      "first_row_headers": true,
+                      "values": {
+                        "identificador_unico": "{{step_5['identifier']}}",
+                        "nome": "{{step_5['person_name']}}",
+                        "cpf": "{{step_5['cpf']}}",
+                        "data_hora_consulta": "{{step_5['consulted_at']}}",
+                        "link_drive": "{{step_5['drive_link']}}"
+                      }
+                    },
+                    "errorHandlingOptions": {
+                      "continueOnFailure": {
+                        "value": false
+                      },
+                      "retryOnFailure": {
+                        "value": false
+                      }
+                    },
+                    "inputUiInfo": {
+                      "customizedInputs": {}
+                    }
+                  },
+                  "displayName": "Insert Row"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "valid": true,
+    "schemaVersion": "1"
+  },
+  "blogUrl": ""
+}

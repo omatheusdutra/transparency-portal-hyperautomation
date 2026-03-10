@@ -1,0 +1,78 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "transparency-portal-hyperautomation"
+version = "1.0.0"
+description = "Robô em Python para consulta ao Portal da Transparência com API FastAPI, Playwright e camada de hiperautomação."
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [
+  { name = "Matheus Dutra" }
+]
+dependencies = [
+  "beautifulsoup4>=4.13.3",
+  "black>=25.1.0",
+  "fastapi>=0.115.11",
+  "httpx>=0.28.1",
+  "playwright>=1.51.0",
+  "pydantic>=2.11.0",
+  "pydantic-settings>=2.8.1",
+  "pytest>=8.3.5",
+  "pytest-asyncio>=0.26.0",
+  "python-multipart>=0.0.20",
+  "ruff>=0.11.0",
+  "uvicorn[standard]>=0.34.0"
+]
+
+[project.optional-dependencies]
+bonus = [
+  "google-api-python-client>=2.164.0",
+  "google-auth>=2.38.0",
+  "google-auth-httplib2>=0.2.0"
+]
+
+[project.scripts]
+transparency-portal-api = "transparency_portal.main:run"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+  "E",
+  "F",
+  "I",
+  "B",
+  "UP",
+  "N",
+  "S",
+  "ASYNC",
+  "RUF"
+]
+ignore = [
+  "B008",
+  "E501",
+  "S101",
+  "S104",
+  "S112",
+  "ASYNC109",
+  "UP047"
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+asyncio_mode = "auto"
+testpaths = ["tests"]
