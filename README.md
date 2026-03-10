@@ -1,13 +1,23 @@
-# Transparency Portal Hyperautomation
+# Transparency Portal Hyperautomation 🚀
 
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 ![FastAPI](https://img.shields.io/badge/api-fastapi-009688)
 ![Playwright](https://img.shields.io/badge/automation-playwright-2EAD33)
 ![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC)
+![OpenAPI](https://img.shields.io/badge/docs-openapi-6BA539)
+![Ruff](https://img.shields.io/badge/lint-ruff-D7FF64)
+![Black](https://img.shields.io/badge/code%20style-black-000000)
+![Headless](https://img.shields.io/badge/runtime-headless%20ready-1F2937)
+![Concurrency](https://img.shields.io/badge/execution-concurrency%20friendly-7C3AED)
+![Bonus](https://img.shields.io/badge/bonus-google%20drive%20%2B%20sheets-4285F4)
 
 Robô em Python para consulta de Pessoas Físicas no Portal da Transparência, com captura de evidência, extração de benefícios, API FastAPI, suporte a headless, execução concorrente e proposta de hiperautomação com Google Drive e Google Sheets.
 
-## Visão Geral
+✨ Do clique manual à API observável.  
+🤖 Da navegação automatizada à rastreabilidade operacional.  
+📂 Do resultado bruto à indexação em Drive e Sheets.
+
+## 🔎 Visão Geral
 
 Esta solução foi desenhada para demonstrar maturidade de engenharia e aderência ao desafio:
 
@@ -18,9 +28,9 @@ Esta solução foi desenhada para demonstrar maturidade de engenharia e aderênc
 - Logging estruturado, timeouts por etapa e metadados de execução.
 - Base preparada para execuções simultâneas e extensão para hiperautomação.
 
-## Arquitetura
+## 🏗️ Arquitetura
 
-### Decisão central
+### 🎯 Decisão central
 
 `Playwright` foi escolhido em vez de Selenium por quatro razões práticas:
 
@@ -29,33 +39,37 @@ Esta solução foi desenhada para demonstrar maturidade de engenharia e aderênc
 3. Melhor ergonomia para headless moderno e troubleshooting.
 4. Integração mais natural com fluxo assíncrono do `FastAPI`.
 
-### Diagrama textual
+### 🧭 Diagrama visual
 
-```text
-Client / Postman / Activepieces
-            |
-            v
-     FastAPI /consultar
-            |
-            v
- ConsultPersonUseCase
-            |
-            v
- TransparencyPortalAutomationClient
-            |
-   +--------+--------+
-   |                 |
-   v                 v
-BrowserFactory   EvidenceService
-   |                 |
-   v                 v
-Playwright       Screenshot -> Base64
-   |
-   v
-Page Objects -> HTML Snapshot Parser -> Domain Result -> API Response
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': { 'background': '#ffffff', 'primaryColor': '#f3f4f6', 'primaryTextColor': '#111827', 'primaryBorderColor': '#a78bfa', 'lineColor': '#3f3f46', 'fontFamily': 'Arial' }}}%%
+flowchart LR
+    client["Cliente / Postman / Activepieces"]
+    api["FastAPI /consultar"]
+    usecase["ConsultPersonUseCase"]
+    automation["TransparencyPortalAutomationClient"]
+    browser["BrowserFactory + BrowserContext"]
+    evidence["EvidenceService"]
+    portal["Portal da Transparência"]
+    parser["Page Objects + HTML Snapshot Parser"]
+    logs["Structured Logs + timings_ms"]
+    result["Domain Result / API Response"]
+    artifact["Screenshot -> Base64"]
+
+    client --> api --> usecase --> automation
+    automation --> browser
+    automation --> evidence
+    automation --> logs
+    browser --> portal
+    portal --> parser
+    parser --> result
+    evidence --> artifact --> result
+
+    classDef node fill:#f3f4f6,stroke:#a78bfa,stroke-width:1px,color:#111827;
+    class client,api,usecase,automation,browser,evidence,portal,parser,logs,result,artifact node;
 ```
 
-### Estratégia arquitetural
+### 🧱 Estratégia arquitetural
 
 - `api/`: borda HTTP, middleware, rotas e dependências.
 - `application/`: orquestração de casos de uso e mapeamento de saída.
@@ -68,7 +82,7 @@ Page Objects -> HTML Snapshot Parser -> Domain Result -> API Response
 - `tests/`: unitários e integração.
 - `docs/`: relatório técnico, bônus e roteiro de apresentação.
 
-## Estrutura de Pastas
+## 📁 Estrutura de Pastas
 
 ```text
 .
@@ -97,7 +111,7 @@ Page Objects -> HTML Snapshot Parser -> Domain Result -> API Response
 └── README.md
 ```
 
-## Plano de Implementação
+## 🛠️ Plano de Implementação
 
 1. Criar o contrato da API e as entidades de domínio.
 2. Implementar browser factory com contexts isolados e limite de concorrência.
@@ -107,7 +121,7 @@ Page Objects -> HTML Snapshot Parser -> Domain Result -> API Response
 6. Validar com testes unitários e de integração.
 7. Embalar com Docker e documentar demo, riscos e bônus.
 
-## Stack
+## 🧰 Stack
 
 | Camada | Tecnologia | Papel |
 | --- | --- | --- |
@@ -349,7 +363,7 @@ Validação desta entrega:
 - Smoke live no DOM atual, validado em `2026-03-07`, confirmou busca por NIS, resolução da página de pessoa e coleta dos detalhes de benefícios por links reais `/beneficios/...`.
 - O teste E2E opcional [`tests/e2e/test_live_portal.py`](tests/e2e/test_live_portal.py) pode ser habilitado com `RUN_PORTAL_LIVE_TESTS=1`.
 
-## Concorrência
+## ⚡ Concorrência
 
 O desenho foi feito para execução simultânea:
 
@@ -381,7 +395,7 @@ async def run():
 asyncio.run(run())
 ```
 
-## Testes
+## ✅ Testes
 
 ```bash
 python -m pytest
@@ -396,7 +410,7 @@ Status atual nesta entrega:
 - `black --check` sem alterações pendentes
 - `RUN_PORTAL_LIVE_TESTS=1 python -m pytest tests/e2e/test_live_portal.py -q` validado com `1 passed` em `2026-03-07`
 
-## Segurança
+## 🔐 Segurança
 
 - Segredos fora do código, via `.env`.
 - Log estruturado com mascaramento para identificadores sensíveis.
@@ -404,7 +418,7 @@ Status atual nesta entrega:
 - Validação de entrada rígida com Pydantic.
 - Adapter Google preparado para `service account`.
 
-## Observabilidade
+## 📊 Observabilidade
 
 - `correlation_id` por requisição.
 - `request_id` em headers e payload.
@@ -412,7 +426,7 @@ Status atual nesta entrega:
 - `timings_ms` por etapa no JSON final.
 - `healthcheck` de infraestrutura do browser.
 
-## Limitações Conhecidas
+## ⚠️ Limitações Conhecidas
 
 - O Portal da Transparência pode alterar DOM, rotas ou comportamento anti-bot sem aviso.
 - A solução usa heurísticas resilientes, mas continua dependente da estrutura pública da página.
@@ -420,7 +434,7 @@ Status atual nesta entrega:
 - Benefícios além do escopo original do desafio, como `Novo Bolsa Família`, são coletados quando o portal os expõe.
 - O bônus Google não é obrigatório para o core e foi deixado como integração opcional.
 
-## Melhorias Futuras
+## 🌱 Melhorias Futuras
 
 - Persistência opcional do JSON final em banco ou object storage.
 - Fila assíncrona para execução desacoplada de consultas mais longas.
@@ -429,7 +443,7 @@ Status atual nesta entrega:
 - Métricas Prometheus e tracing distribuído.
 - Captura de HAR/console/network logs por execução.
 
-## Parte Bônus
+## 🎁 Parte Bônus
 
 A proposta recomendada para o fluxo bônus está em:
 
@@ -443,7 +457,7 @@ O roteiro de apresentação está em:
 
 - [presentation-guide.md](docs/presentation-guide.md)
 
-## Arquivos Principais
+## 📌 Arquivos Principais
 
 - [app.py](src/transparency_portal/api/app.py)
 - [routes.py](src/transparency_portal/api/routes.py)
@@ -455,3 +469,11 @@ O roteiro de apresentação está em:
 - [browser.py](src/transparency_portal/infrastructure/browser.py)
 - [requests.py](src/transparency_portal/schemas/requests.py)
 - [responses.py](src/transparency_portal/schemas/responses.py)
+
+## 👨‍💻 Autor
+
+Desenvolvido por **Matheus**, com foco em transformar um processo público burocrático em uma solução mais elegante, auditável e pronta para automação.
+
+🧠 Engenharia para reduzir atrito.  
+⚙️ Automação para ganhar escala.  
+📎 Documentação para deixar a entrega defendável.
